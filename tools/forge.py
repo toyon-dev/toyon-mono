@@ -29,10 +29,12 @@ so no weight can be interpolated between them):
      drawn as an arc with its terminal turned down, unless picked DejaVu's; the crossbars of
      B E F H and the e lifted to Menlo's height; the quotes at Menlo's weight, the 1 with Menlo's
      flag, the N halfway to Menlo's width;
-  4. add the ligatures -> <- <= >= as two-cell glyphs, plus the kern rules that draw || // and
+  4. make every accented letter follow its base letter (follow_bases): the base as steps 2 and 3
+     left it, under the accent Hack draws;
+  5. add the ligatures -> <- <= >= as two-cell glyphs, plus the kern rules that draw || // and
      != closer, and the contextual rule that gives the t its slanted top and tail inside the
      word toyon;
-  5. build TTFs with fontmake and write them and their woff2 into fonts/.
+  6. build TTFs with fontmake and write them and their woff2 into fonts/.
 
 Hinting is skipped: Hack's ttfautohint control files are tuned to Hack's outlines, and the
 targets here render on macOS and in browsers, which ignore TrueType hints.
@@ -44,10 +46,12 @@ import pathlib
 import shutil
 import subprocess
 import sys
+import unicodedata
 
 import ufoLib2
 from fontTools.misc.transform import Transform
 from fontTools.pens.qu2cuPen import Qu2CuPen
+from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
@@ -186,13 +190,14 @@ def copy_from_dejavu(font, dejavu, names):
         round_dots(glyph)
 
 
-def round_dots(glyph):
+def round_dots(glyph, narrowest=0.7):
     """Round dots are one of Toyon's choices. Any small filled contour in the glyph that is
     boxy (near square, under a fifth of the em, drawn with straight sides or the rounded
     corners Hack gives its i and j tittles) becomes a circle of the box's mean size on the same
     centre, wound the same way. Filled means wound like Hack's outer contours, clockwise, so a
     counter such as the number sign's is never touched; a dot that is already a circle (Hack's
-    period) has no straight side and is left alone."""
+    period) has no straight side and is left alone. `narrowest` is how far from square a dot may
+    be, width over height: the ij's tittles are squeezed with their stems, down to 0.6."""
     from ufoLib2.objects import Point
     for contour in list(glyph.contours):
         pts = contour.points
@@ -200,7 +205,7 @@ def round_dots(glyph):
             continue
         xs = [p.x for p in pts]; ys = [p.y for p in pts]
         w, h = max(xs) - min(xs), max(ys) - min(ys)
-        if not (w and h and 0.7 < w / h < 1.3 and w < 410):
+        if not (w and h and narrowest < w / h < 1.3 and w < 410):
             continue
         on = [(p.x, p.y) for p in pts if p.type]
         area = sum(on[i][0] * on[(i + 1) % len(on)][1] - on[(i + 1) % len(on)][0] * on[i][1] for i in range(len(on))) / 2
@@ -991,11 +996,13 @@ def ligatures(font, chosen):
 # band, see below.
 CAP_BAR_BOTTOM = 751
 CAP_BAR_GLYPHS = ["H", "E", "F"]
+CAP_BAR_ALSO = ["Hbar"]     # the H with a stroke, one outline in both faces, so follow_bases cannot build it from the H:
+                            # its crossbar is the only run of points in the middle too, under the counter the stroke closes
 
 
 def lift_cap_bars(font):
     cap = font.info.capHeight
-    for name in CAP_BAR_GLYPHS:
+    for name in CAP_BAR_GLYPHS + [n for n in CAP_BAR_ALSO if n in font]:
         mid = [pt for contour in font[name].contours for pt in contour.points if cap / 3 < pt.y < cap * 2 / 3]
         lift = CAP_BAR_BOTTOM * cap / 1493 - min(pt.y for pt in mid)
         for pt in mid:
@@ -1480,6 +1487,140 @@ def widen_n(font):
     note("N", f"widened {N_WIDEN} to the left, halfway to Menlo's width", "m", "draw")
 
 
+# Accented letters follow their base letter. Hack's sources draw every accented letter as its
+# own contours, with no components, so a pick or a rule on c never reached the c under a
+# cedilla: the plain letter was DejaVu's drawing and its accented forms Hack's redraw. Here each
+# is rebuilt as the base letter the build has finished, pick and rules applied, with its marks
+# on top. DejaVu builds its accented letters from components, the base and the mark, which is
+# what tells the two apart: the contours of DejaVu's accented letter that are not its base
+# letter's are the marks.
+#
+# The marks stay Hack's. Hack moved Vera's accents (the acute, grave, circumflex and caron up
+# 35, the tilde, macron and breve down 20 to 30) and rounded the corners of the dieresis and the
+# dot, on every letter, so an accent copied from DejaVu with its letter would sit lower over an
+# e than over the o beside it. Each mark is Hack's contour of the same size, set sideways where
+# DejaVu sets its own over its base, since Hack's sat over Hack's redraw. Over an ascender,
+# where the mark's height hangs on the letter's own top (the acute on an l, the caron beside a
+# t), it takes DejaVu's height too. A mark Hack drew into the letter's outline (the cedilla,
+# the ogonek, the comma under a t) has no contour of its own there and is DejaVu's, which is
+# Vera's as Hack's was.
+FOLLOWS = {
+    # the forms Unicode does not decompose
+    "\u0131": "i",      # dotless i
+    "\u0133": "i",      # the ij ligature: an i and a j in one cell, so both letters' picks, read from the i's
+    "\u0140": "l",      # l with middle dot
+    "\u0142": "l",      # l with stroke
+    "\u0167": "t",      # t with stroke
+    # Cyrillic letters that are a Latin letter's drawing in both faces; their accented forms
+    # decompose to them, and so follow
+    "\u0430": "a", "\u0435": "e", "\u0441": "c", "\u0456": "i", "\u0458": "j",
+    "\u04ab": "c",      # es with descender: the c with the cedilla's shape under it
+    "\u051a": "Q",      # Cyrillic qa
+}
+# Left as Hack's: the florin, which Hack draws as an italic sign and not as its f; kra, a small
+# capital and no k; ae, oe and the Cyrillic schwa and Ukrainian ie, which hold an e's or a c's
+# curve but are letters of their own; and the Greek and Cyrillic capitals that share a drawing
+# with B E H N, whose rules are not picks.
+VERA_BASES = ["B", "E", "F", "H", "N", "e"]     # the letters a rule redraws that Hack left as Vera drew them: their
+                                                # accented forms follow whatever is picked, and keep their marks in place
+
+
+def base_of(ch):
+    """The letter `ch` is a form of: itself when it is no accented form of anything."""
+    while True:
+        parts = unicodedata.normalize("NFD", ch)
+        if ch in FOLLOWS:
+            ch = FOLLOWS[ch]
+        elif len(parts) > 1 and all(unicodedata.category(m).startswith("M") for m in parts[1:]):
+            ch = parts[0]
+        else:
+            return ch
+
+
+def dejavu_contours(dejavu, code):
+    """DejaVu's glyph for a character as a list of contours, components resolved, each the pen
+    calls that draw it; two contours are the same drawing when the lists are equal."""
+    pen = DecomposingRecordingPen(dejavu.getGlyphSet())
+    dejavu.getGlyphSet()[dejavu.getBestCmap()[code]].draw(pen)
+    contours = []
+    for call in pen.value:
+        if call[0] == "moveTo":
+            contours.append([])
+        contours[-1].append(call)
+    return contours
+
+
+def box_of(points):
+    xs = [x for x, _ in points]; ys = [y for _, y in points]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def follow_bases(font, hack, dejavu, chosen):
+    """Rebuild every accented form of a letter picked "dv", and of a letter in VERA_BASES, on
+    the base letter as it now stands. `hack` is Hack's source untouched, for the marks. Runs
+    after the picks and the rules, so the base carries both. Returns the names it rebuilt and
+    the names it copied whole from DejaVu, which draws those few as one outline."""
+    cmap = dejavu.getBestCmap()
+    names = by_unicode(font)
+    xh = font.info.xHeight
+    picked = {ch for ch, face in chosen.items() if face == "dv" and len(ch) == 1 and ch.isalnum()}
+    built, copied = [], []
+    for code, name in sorted(names.items()):
+        ch = chr(code)
+        base = base_of(ch)
+        if base == ch or code not in cmap or ord(base) not in names or not (base in picked or base in VERA_BASES or base in DOTTED):
+            continue
+        glyph = font[name]
+        theirs = dejavu_contours(dejavu, ord(base))
+        whole = dejavu_contours(dejavu, code)
+        box = lambda contour: box_of([pt for _, args in contour for pt in args if pt is not None])
+        tittle = [box(c)[1] > xh for c in theirs]              # the dot of the i and the j, which an accent replaces
+        kept = [c in whole for c in theirs]
+        if not any(kept) or not all(k or t for k, t in zip(kept, tittle)):
+            # DejaVu draws this one as a single outline, not on its base: take it whole when the
+            # base is picked, and round its tittles, which round_dots leaves when they are squeezed
+            if base in picked:
+                copy_from_dejavu(font, dejavu, [name])
+                round_dots(glyph, narrowest=0.5)
+                copied.append(name)
+            elif base in DOTTED:
+                round_dots(glyph, narrowest=0.5)
+            continue
+        if base not in picked and base in DOTTED:              # Hack's own i and j: only the tittle's rule reaches
+            if all(kept):
+                round_dots(glyph)
+            continue
+        marks = [c for c in whole if c not in theirs]
+        tall = base in picked and max(box(c)[3] for c in theirs) > xh + 100
+        glyph.clearContours()
+        glyph.clearComponents()
+        for contour in font[names[ord(base)]].contours:
+            if all(kept) or min(p.y for p in contour.points) <= xh:
+                glyph.contours.append(copy.deepcopy(contour))
+        spare = [(c, box_of([(p.x, p.y) for p in c.points])) for c in hack[name].contours]
+        for mark in marks:
+            x0, y0, x1, y1 = box(mark)
+            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+            away = lambda b: abs((b[0] + b[2]) / 2 - cx) + abs((b[1] + b[3]) / 2 - cy)
+            same = [s for s in spare if abs((s[1][2] - s[1][0]) - (x1 - x0)) <= 4 and abs((s[1][3] - s[1][1]) - (y1 - y0)) <= 0.3 * (y1 - y0)]
+            if not same:                                       # drawn into the letter in Hack: DejaVu's mark
+                pen = Qu2CuPen(glyph.getPen(), max_err=1.0, all_cubic=True)
+                for call, args in mark:
+                    getattr(pen, call)(*args)
+                continue
+            hacks, b = min(same, key=lambda s: away(s[1]))
+            spare = [s for s in spare if s[0] is not hacks]
+            dx = round(cx - (b[0] + b[2]) / 2) if base in picked else 0
+            dy = round(cy - (b[1] + b[3]) / 2) if tall else 0
+            placed = copy.deepcopy(hacks)
+            for pt in placed.points:
+                pt.x += dx; pt.y += dy
+            glyph.contours.append(placed)
+        note(name, f"rebuilt on the {base} as it now stands, under Hack's accent", "toyon", "draw")
+        built.append(name)
+    return built, copied
+
+
 # Toyon's own rules, applied whatever is picked, like the enclosure span: the asterisk on the
 # operator line, the slashed zero, round tittles, the lifted crossbars, the quotes at Menlo's
 # weight, the question mark, the e's bar, the chevrons, the dots, the cross, the N.
@@ -1541,6 +1682,8 @@ def forge(style):
         if chosen.get(PICK_OFF.get(change)) == "dv":
             continue
         change(font)
+    built, copied = follow_bases(font, ufoLib2.Font.open(HACK / "source" / f"Hack-{style}.ufo"), dejavu, chosen)
+    print(f"      {len(built)} accented letters rebuilt on their base" + (f", {len(copied)} copied whole from DejaVu: {' '.join(copied)}" if copied else ""))
     span_enclosures(font)
     operator_widths(font)
     ligatures(font, chosen)

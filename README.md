@@ -56,6 +56,8 @@ Operators and brackets:
 Letters, digits and punctuation:
 
 - `c f g i j k l r Q 1 3 ! ? $ ( )` are DejaVu's drawing. Hack redrew them.
+- Accented letters follow their base letter: `ç é ı ł` are drawn on `c e i l`. The accents are
+  Hack's.
 - `0` has a slash that ends inside the ring.
 - `i j` have round dots.
 - `. : ;` have dots of one size. The dots under `! ?` are smaller.
@@ -79,8 +81,9 @@ downloads DejaVu Sans Mono 2.37 into `build/`, installs fontmake there, and runs
 1. renames the font and keeps Hack's, DejaVu's and Bitstream's notices in the name table;
 2. applies `picks.json`;
 3. applies the rules listed above;
-4. adds the ligatures and the kerning for `||` and `//`;
-5. compiles with fontmake and writes `fonts/`.
+4. rebuilds each accented letter on its base letter;
+5. adds the ligatures and the kerning for `||` and `//`;
+6. compiles with fontmake and writes `fonts/`.
 
 `picks.json` sets the drawing for each glyph: `dv` for DejaVu's, `hk` for Hack's, `toyon` for
 Toyon's. A glyph that is not listed is Hack's. For the pairs `!=`, `->` and `<-`, `dv` leaves
@@ -92,6 +95,9 @@ Each constant has a comment with what it does and where the number came from.
 Hack's Regular and Bold do not interpolate, so there are no weights between them.
 
 To redraw the picture, run `build/env/bin/python tools/specimen.py` after a build.
+
+To check that accented letters follow their base letter, run `build/env/bin/python tools/check.py`
+after a build. It compares `fonts/` with the fonts on main.
 
 ## Licence
 
