@@ -16,8 +16,9 @@
 # newest one. Every entry is stamped with the time the fonts were built (head.modified), not the
 # time of packaging, so the same fonts give the same zip and the same sha256 on any checkout.
 #
-# Fails when the four fonts, VERSION in tools/forge.py and the newest entry of CHANGELOG.md do
-# not name one version.
+# Fails when the four fonts, VERSION in tools/forge.py, package.json and the newest entry of
+# CHANGELOG.md do not name one version. VERSION is the source: the npm package is published from
+# package.json, so a release cannot ship under two versions.
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
@@ -30,7 +31,7 @@ fail() {
 }
 
 [ -x "$PY" ] || fail "no Python environment in build/env; run ./build.sh first"
-for f in $FILES LICENSE.md CHANGELOG.md; do
+for f in $FILES LICENSE.md CHANGELOG.md package.json; do
     [ -f "$f" ] || fail "$f is missing"
 done
 
@@ -38,6 +39,7 @@ done
 # time as touch takes it. Version 1.000 is 1.0.0: see VERSION in tools/forge.py.
 FACTS=$("$PY" - $FILES <<'EOF'
 import datetime
+import json
 import sys
 
 sys.path.insert(0, "tools")
@@ -46,13 +48,18 @@ from fontTools.ttLib import TTFont
 
 major, minor = forge.VERSION
 want = "Version %d.%03d" % forge.VERSION
+tag = f"{major}.{minor // 100}.{minor % 100}"
 fonts = {path: TTFont(path) for path in sys.argv[1:]}
 for path, font in fonts.items():
     have = font["name"].getDebugName(5)
     if have != want:
         sys.exit(f"release: {path} says {have}, tools/forge.py says {want}; run ./build.sh")
 built = datetime.datetime(1904, 1, 1) + datetime.timedelta(seconds=fonts[sys.argv[1]]["head"].modified)
-print(want.split()[1], f"{major}.{minor // 100}.{minor % 100}", built.strftime("%Y%m%d%H%M.%S"))
+with open("package.json") as file:
+    packaged = json.load(file).get("version")
+if packaged != tag:
+    sys.exit(f"release: package.json says {packaged}, tools/forge.py says {tag} ({want}); set \"version\" in package.json to {tag}")
+print(want.split()[1], tag, built.strftime("%Y%m%d%H%M.%S"))
 EOF
 )
 set -- $FACTS

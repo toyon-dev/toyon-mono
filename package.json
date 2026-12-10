@@ -1,0 +1,48 @@
+{
+  "name": "toyon-mono",
+  "version": "1.0.0",
+  "description": "Toyon Mono, a monospaced font for code in Regular and Bold. Built from Hack, with the operators on one line.",
+  "keywords": [
+    "font",
+    "fonts",
+    "typeface",
+    "monospace",
+    "monospaced",
+    "programming-font",
+    "coding-font",
+    "ligatures",
+    "woff2",
+    "css",
+    "font-face",
+    "hack",
+    "dejavu",
+    "toyon",
+    "toyon-mono"
+  ],
+  "homepage": "https://toyon.dev/mono",
+  "bugs": "https://github.com/toyon-dev/toyon-mono/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/toyon-dev/toyon-mono.git"
+  },
+  "license": "SEE LICENSE IN LICENSE.md",
+  "author": "Kyle Shay",
+  "files": [
+    "fonts/*.woff2",
+    "fonts/*.ttf",
+    "index.css",
+    "LICENSE.md",
+    "README.md"
+  ],
+  "main": "index.css",
+  "style": "index.css",
+  "exports": {
+    ".": "./index.css",
+    "./index.css": "./index.css",
+    "./fonts/*": "./fonts/*",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "*.css"
+  ]
+}

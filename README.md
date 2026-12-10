@@ -24,6 +24,19 @@ https://cdn.jsdelivr.net/gh/toyon-dev/toyon-mono@v1.0.0/fonts/toyon-mono-regular
 https://cdn.jsdelivr.net/gh/toyon-dev/toyon-mono@v1.0.0/fonts/toyon-mono-bold.woff2
 ```
 
+For a site with a bundler, the web files are on npm as `toyon-mono`:
+
+```sh
+npm install toyon-mono
+```
+
+```js
+import "toyon-mono";
+```
+
+The import adds both weights. Then set `font-family: "Toyon Mono", monospace` where you want the
+font.
+
 The font has a page with a tester at [toyon.dev/mono](https://toyon.dev/mono).
 
 ## Use
@@ -120,7 +133,8 @@ after a build. It compares `fonts/` with the fonts on main.
 
 To package a release, run `tools/release.sh` after a build. It writes `dist/toyon-mono.zip` and
 the release notes from the newest entry of `CHANGELOG.md`, and prints the zip's sha256. It stops
-if the fonts, `VERSION` in `tools/forge.py` and the changelog do not name one version.
+if the fonts, `VERSION` in `tools/forge.py`, `package.json` and the changelog do not name one
+version.
 
 ## Licence
 

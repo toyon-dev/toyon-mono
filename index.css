@@ -1,0 +1,16 @@
+/* Toyon Mono, Regular and Bold. https://toyon.dev/mono
+   The licence and the notices of Hack, DejaVu and Bitstream Vera are in LICENSE.md. */
+@font-face {
+  font-family: "Toyon Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/toyon-mono-regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Toyon Mono";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./fonts/toyon-mono-bold.woff2") format("woff2");
+}
