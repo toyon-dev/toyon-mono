@@ -83,7 +83,7 @@ WEIGHTS = {
 }
 
 FAMILY = "Toyon Mono"
-VERSION = (0, 1)
+VERSION = (1, 0)            # "Version 1.000". The second number is the minor times 100 plus the patch: (1, 102) is 1.1.2
 
 LICENSE = (
     "Toyon Mono is a modified version of Hack. Hack is Copyright 2018 Source Foundry Authors and "
@@ -107,6 +107,9 @@ def rename(font, style):
     info.postscriptFullName = f"{FAMILY} {style}"
     info.openTypeNameUniqueID = f"Kyle Shay: {FAMILY} {style}: 2026"
     info.openTypeNameManufacturer = "Kyle Shay"
+    info.openTypeNameManufacturerURL = "https://toyon.dev/mono"                  # name 11; Hack's sources say Source Foundry's
+    info.openTypeNameDesignerURL = "https://github.com/toyon-dev/toyon-mono"     # name 12; the readme credits all three designers
+    info.openTypeNameCompatibleFullName = None                                   # name 18; Hack's sources say "Hack Regular"
     info.openTypeNameDesigner = "Bitstream, Inc.; Source Foundry Authors (Hack); Toyon modifications by Kyle Shay"
     info.openTypeNameDescription = (
         f"{FAMILY}, a build of Hack with its own glyph picks from the Menlo family, drawn for the "
@@ -119,10 +122,11 @@ def rename(font, style):
     )
     info.trademark = ""
     info.openTypeNameLicense = LICENSE
-    info.openTypeNameLicenseURL = "https://github.com/kyleshay/toyon-mono"
+    info.openTypeNameLicenseURL = "https://github.com/toyon-dev/toyon-mono/blob/main/LICENSE.md"
     info.versionMajor, info.versionMinor = VERSION
     info.openTypeNameVersion = "Version %d.%03d" % VERSION
     info.openTypeOS2VendorID = "TOYO"
+    info.openTypeOS2Type = []                      # fsType 0, installable, in the TTFs as in the woff2; Hack's sources set bit 0
 
 
 def weight_ratio(font, what="letter"):

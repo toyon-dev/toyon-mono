@@ -7,9 +7,28 @@ Toyon Mono is the monospaced font of the [Toyon](https://toyon.dev) app. It is b
 redrawn for code. Toyon Mono puts most of the redrawn letters back to DejaVu's drawing and draws
 its own operators, brackets and punctuation. It has two weights, Regular and Bold.
 
+## Install
+
+Download [toyon-mono.zip](https://github.com/toyon-dev/toyon-mono/releases/latest/download/toyon-mono.zip).
+The link always gives the newest release.
+
+- `ttf/` has `ToyonMono-Regular.ttf` and `ToyonMono-Bold.ttf`. Open both and install them. On
+  macOS, Font Book does this. Then choose Toyon Mono in your editor or terminal.
+- `woff2/` has `toyon-mono-regular.woff2` and `toyon-mono-bold.woff2`. Copy them to your site
+  and use the CSS below.
+
+You can also load the web files from jsDelivr, at a fixed release:
+
+```
+https://cdn.jsdelivr.net/gh/toyon-dev/toyon-mono@v1.0.0/fonts/toyon-mono-regular.woff2
+https://cdn.jsdelivr.net/gh/toyon-dev/toyon-mono@v1.0.0/fonts/toyon-mono-bold.woff2
+```
+
+The font has a page with a tester at [toyon.dev/mono](https://toyon.dev/mono).
+
 ## Use
 
-The fonts are in `fonts/`.
+In this repository, the fonts are in `fonts/`.
 
 - `ToyonMono-Regular.ttf` and `ToyonMono-Bold.ttf`: install these on your machine.
 - `toyon-mono-regular.woff2` and `toyon-mono-bold.woff2`: serve these on the web.
@@ -98,6 +117,10 @@ To redraw the picture, run `build/env/bin/python tools/specimen.py` after a buil
 
 To check that accented letters follow their base letter, run `build/env/bin/python tools/check.py`
 after a build. It compares `fonts/` with the fonts on main.
+
+To package a release, run `tools/release.sh` after a build. It writes `dist/toyon-mono.zip` and
+the release notes from the newest entry of `CHANGELOG.md`, and prints the zip's sha256. It stops
+if the fonts, `VERSION` in `tools/forge.py` and the changelog do not name one version.
 
 ## Licence
 
