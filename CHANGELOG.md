@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.1.0
+
+The TTFs are hinted, for Windows.
+
+Windows draws small text on whole pixels. A font without hints looks uneven there at 9 to 14 px:
+a stroke that falls between two rows of pixels is drawn grey across both. `ToyonMono-Regular.ttf`
+and `ToyonMono-Bold.ttf` now carry TrueType hints made with ttfautohint and Hack's settings.
+
+- The operators stay on one line when hinted. `+ = < > *` are placed on the row the hinter gave
+  the hyphen, so a hyphen still meets the tip of a chevron.
+- `( ) [ ] { } | / \` begin and end on the same rows of pixels.
+- The outlines are the same as in 1.0.0, point for point. On macOS nothing changes, since it
+  ignores hints.
+- The woff2 files are not hinted, to keep them at 64 KB each. Hinted they would be 106 KB.
+
+Known limits:
+
+- There are two weights, Regular and Bold, and none between them.
+- There is no italic.
+- In a browser on Windows, small text set in the woff2 files is softer than the installed font.
+- The operators are held to the line up to 34 px. Above that a sign may sit a pixel off it.
+- At a few sizes the equals sign or the brackets sit half a pixel off the line, where their
+  height in pixels is odd and the other's is even.
+
 ## 1.0.0
 
 The first release.

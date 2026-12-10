@@ -34,10 +34,13 @@ so no weight can be interpolated between them):
   5. add the ligatures -> <- <= >= as two-cell glyphs, plus the kern rules that draw || // and
      != closer, and the contextual rule that gives the t its slanted top and tail inside the
      word toyon;
-  6. build TTFs with fontmake and write them and their woff2 into fonts/.
+  6. build TTFs with fontmake and write their woff2 into fonts/;
+  7. hint the TTFs for Windows and write them into fonts/ (tools/hint.py).
 
-Hinting is skipped: Hack's ttfautohint control files are tuned to Hack's outlines, and the
-targets here render on macOS and in browsers, which ignore TrueType hints.
+The TTFs are hinted with ttfautohint and Hack's flags. Hack's control files are tuned to Hack's
+outlines, so the build writes its own, which keep the operators and the enclosures on one line
+at small sizes. The woff2 files are not hinted: the app and the site serve them, and hints
+would add two thirds to each, 64 KB to 106 KB.
 """
 
 import copy
@@ -83,7 +86,7 @@ WEIGHTS = {
 }
 
 FAMILY = "Toyon Mono"
-VERSION = (1, 0)            # "Version 1.000". The second number is the minor times 100 plus the patch: (1, 102) is 1.1.2
+VERSION = (1, 100)          # "Version 1.100". The second number is the minor times 100 plus the patch: (1, 102) is 1.1.2
 
 LICENSE = (
     "Toyon Mono is a modified version of Hack. Hack is Copyright 2018 Source Foundry Authors and "
@@ -1710,7 +1713,8 @@ def build(ufo, style):
     OUT.mkdir(parents=True, exist_ok=True)
     out = OUT / f"toyon-mono-{WEIGHTS[style]['file']}.woff2"
     f.save(out)
-    shutil.copy(ttf, OUT / f"ToyonMono-{style}.ttf")
+    import hint                                    # here, so the tools that only read this file's constants need no hinter
+    print(f"    {style}: " + hint.hint(ttf, OUT / f"ToyonMono-{style}.ttf", style, WORK))     # the desktop TTF alone
     return out
 
 

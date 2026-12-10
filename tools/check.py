@@ -25,6 +25,7 @@ import subprocess
 import sys
 
 import forge
+import hint
 import ink
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -82,7 +83,7 @@ def weight(style, ref):
     print(f"  characters that are Hack's drawing and differ from DejaVu's: {hacks(then)} before, {hacks(now)} now, of {len(now.cmap)}")
 
     changed = [chr(code) for code in range(32, 127)
-               if then.tt["glyf"][then.cmap[code]] != now.tt["glyf"][now.cmap[code]]
+               if hint.outline(then.tt["glyf"][then.cmap[code]]) != hint.outline(now.tt["glyf"][now.cmap[code]])     # the drawing; instructions may differ
                or then.tt["hmtx"][then.cmap[code]] != now.tt["hmtx"][now.cmap[code]]]
     print(f"  ASCII glyphs changed since {ref}: {' '.join(changed) or 'none'}")
     return failed + [f"{ch} changed" for ch in changed]
